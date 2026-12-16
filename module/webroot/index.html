@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KPad2 全局投屏</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f5f9;--card:white;--ink:#152139;--muted:#56647a;--line:#e7ebf0;--brand:#1769ba}
+@media(prefers-color-scheme:dark){:root{--bg:#11151d;--card:#1c2431;--ink:#ecf3ff;--muted:#b0bed3;--line:#303a49;--brand:#398ae0}}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;margin:0 auto;padding:28px 20px;max-width:680px}
+header{display:flex;align-items:center;gap:15px}svg{background:#1464ad;border-radius:17px;padding:11px;width:54px;height:54px}h1{font-size:24px;margin:0}small,p{color:var(--muted);font-size:14px;margin:4px 0}section{margin:22px 0;background:var(--card);border-radius:22px;padding:0 20px}article{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:21px 0}article+article{border-top:1px solid var(--line)}
+button{cursor:pointer;border:0;flex:none;border-radius:20px;background:#818997;width:54px;height:32px;padding:4px}button:before{content:"";display:block;width:24px;height:24px;background:white;border-radius:50%;transition:.15s}button[aria-checked=true]{background:var(--brand)}button[aria-checked=true]:before{transform:translateX(22px)}button:disabled{opacity:.42}#state{font-weight:600;margin-top:24px}footer{padding:0 5px}b{font-size:17px}
+</style>
+<header><svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2"><rect x="2" y="4" width="28" height="19" rx="3"/><path d="M16 23v5m-7 0h14M7 12V9h4m10 9h4v-3"/></svg><div><h1>全局投屏</h1><small>KPad2 · DisplayPort · v2.5.1</small></div></header>
+<div id="state" role="status">正在读取状态…</div>
+<section><article><div><b>自动全屏</b><p>接入 DP 后切换至 2560 × 1440、300 DPI。关闭或拔线后恢复平板布局。</p></div><button id="master" role="switch" aria-label="自动全屏" aria-checked="false" disabled></button></article>
+<article><div><b>调暗平板屏幕</b><p>保留触控和可见画面，仅本次投屏生效。当前亮度已很低时不再调暗。</p></div><button id="dim" role="switch" aria-label="调暗平板屏幕" aria-checked="false" disabled></button></article><article><div><b>关闭内屏背光（实验）</b><p>仅本次投屏生效，内屏仍在渲染。<strong>按一下任意实体音量键即可点亮内屏。</strong></p></div><button id="black" role="switch" aria-label="关闭内屏背光" aria-checked="false" disabled></button></article></section>
+<footer><b>恢复平板显示</b><p>若按键后仍黑屏，请拔掉 DP 线。2 秒内连按 3 次可暂停全屏，拔线也会恢复布局。下次开机自动启用。重启前请先拔线。</p></footer>
+<script>
+const black=document.getElementById('black'),main=document.getElementById('master'),dim=document.getElementById('dim'),statusBox=document.getElementById('state');
+let busy=false,serial=0;
+function invoke(op){
+ if(!['on','off','dim','light','black','status'].includes(op))throw Error();
+ return new Promise((resolve,reject)=>{
+ const id='dp_cb_'+(++serial);
+ const timer=setTimeout(()=>{delete window[id];reject()},5000);
+ window[id]=(code,out)=>{clearTimeout(timer);delete window[id];if(Number(code))reject();else resolve(out.trim())};
+ window.ksu.exec('sh /data/adb/modules/kpad2_dp/control.sh '+op,'{}',id);
+ });
+}
+async function sync(op='status'){
+ if(busy)return;busy=true;
+ try{
+ if(op!=='status'){main.disabled=dim.disabled=black.disabled=true;statusBox.textContent='正在切换…';await invoke(op);await new Promise(r=>setTimeout(r,1300))}
+ const data=await invoke('status');if(!/^[01]( [01]){5}$/.test(data))throw Error();
+ const [en,active,off,key,plug,blank]=data.split(' ').map(Number);
+ main.setAttribute('aria-checked',!!en);dim.setAttribute('aria-checked',!!off);
+ main.disabled=false;black.setAttribute("aria-checked",!!blank);black.disabled=!!off||(!blank&&!(en&&active&&key&&plug));dim.disabled=!!blank||!off&&!(en&&active&&key&&plug);
+ statusBox.textContent=!en?(active?'正在恢复平板布局':'自动全屏已关闭'):!plug?'等待连接 DP':!active?'等待 2K 外屏就绪':blank?'已请求关闭背光':off?'全屏投屏中 · 平板已调暗':'全屏投屏中 · 正常亮度';
+ }catch{statusBox.textContent='无法读取状态，请检查模块是否已生效';main.disabled=dim.disabled=black.disabled=true}finally{busy=false}
+}
+main.onclick=()=>sync(main.getAttribute('aria-checked')==='true'?'off':'on');
+black.onclick=()=>sync(black.getAttribute('aria-checked')==='true'?'light':'black');
+dim.onclick=()=>sync(dim.getAttribute('aria-checked')==='true'?'light':'dim');
+sync();setInterval(()=>{if(!document.hidden)sync()},2200);
+</script></html>
