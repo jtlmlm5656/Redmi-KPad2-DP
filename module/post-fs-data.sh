@@ -1,5 +1,11 @@
 #!/system/bin/sh
 MODDIR=${0%/*}
+# The companion already owns the HWC mount. Never bind a second copy.
+SUITE=/data/adb/modules/kpad_dp_suite
+if [ -f "$SUITE/post-fs-data.sh" ] && [ ! -e "$SUITE/disable" ] && [ ! -e "$SUITE/remove" ]; then
+ echo 'HWC provided by kpad_dp_suite' >"$MODDIR/yili_bind.log"
+ exit 0
+fi
 SRC="$MODDIR/system/vendor/lib64/hw/hwcomposer.mtk_common.so"
 DST="/vendor/lib64/hw/hwcomposer.mtk_common.so"
 PATCHED=c6674ecc87480ad97eacbbb149469ebfec031396f129940baa8fe621a927e99b

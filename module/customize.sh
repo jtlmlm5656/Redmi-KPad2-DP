@@ -4,7 +4,13 @@ TARGET=/vendor/lib64/hw/hwcomposer.mtk_common.so
 EXPECTED_STOCK=bf41d1af8b3ab8f292decc3ef53c92d2477dd7e25d8bd5bf54abf9945f2a2c65
 EXPECTED_PATCHED=c6674ecc87480ad97eacbbb149469ebfec031396f129940baa8fe621a927e99b
 
-ui_print "- OPlusAutoHR MTK Yili Test 0.4 (Redmi KPad2 / yili / MT6993)"
+ui_print "- Redmi KPad2 DP 2.6.0"
+[ "$(getprop ro.product.device)" = yili ] && [ "$(getprop ro.build.version.incremental)" = OS4.0.4.0.XAKCNXM ] || abort "! Unsupported device or OS"
+touch "$MODPATH/global.pause" || abort "! Cannot initialize layout"
+chmod 755 "$MODPATH/only/panel" "$MODPATH/only/dpwatch" || abort "! Missing panel helpers"
+if [ -f /data/adb/modules/kpad_dp_suite/post-fs-data.sh ]; then
+ ui_print "- Sharing HWC with KPad2 suite"
+fi
 
 PLATFORM=$(getprop ro.board.platform)
 if [ "$PLATFORM" != "mt6993" ]; then

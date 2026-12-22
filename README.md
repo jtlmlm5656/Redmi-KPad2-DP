@@ -1,10 +1,10 @@
-# Redmi KPad2 高刷全局投屏
+# Redmi KPad2 DP 投屏助手
 
-**GPT-6.3 Astra** · v2.5.1 · KernelSU · USB-C → DisplayPort
+**v2.6.0 · KernelSU 模块「KPad2 投屏助手 2.1」**
 
-接入 DP 后自动切换到 16∶9 全屏布局，拔线恢复平板原来的分辨率、显示密度和旋转设置。实测外屏信号为 **2560 × 1440 @ 165 Hz**。游戏帧率仍取决于应用和设备负载。
+[下载合并版 ZIP](https://github.com/jtlmlm5656/Redmi-KPad2-DP/releases/download/v2.6.0/KPad2-Suite-2.1.zip) · [更新日志](https://github.com/jtlmlm5656/Redmi-KPad2-DP/releases/tag/v2.6.0) · [SHA-256 校验](SHA256SUMS.txt) · [旧版 v2.5.1](https://github.com/jtlmlm5656/Redmi-KPad2-DP/releases/tag/v2.5.1)
 
-[下载 v2.5.1](https://github.com/jtlmlm5656/Redmi-KPad2-DP/releases/tag/v2.5.1) · [校验文件](SHA256SUMS.txt) · [模块目录](module/)
+一个模块管理仅第二屏幕、全屏适配、刷新率和绘制同步，保留平板扬声器输出。实测外屏 **2560 × 1440 @ 165 Hz**。WebUI 读取驱动报告的输出刷新率，游戏帧率仍受应用和设备性能限制。
 
 > [!WARNING]
 > 刷写和重启前先拔掉 DP 线，进入系统并解锁后再接回。带线启动可能导致循环重启。仅在下列环境验证过，请勿跨机型、跨系统版本刷写。
@@ -18,15 +18,34 @@
 | 前提 | 已解锁 Bootloader，KernelSU 已正常运行，设备允许加载修改后的 vendor_boot |
 | 外接设备 | 支持 2560 × 1440、165 Hz 的显示器和 DP 链路 |
 
-## 选择下载文件
+## 已安装用户升级
+
+1. 恢复双屏，取消全屏，拔掉 DP。已刷本项目 v2 补丁镜像的设备无需重复刷分区。
+2. 停用或移除独立版 kpad2_dp 和测试模块 kpad_only、kpad_primary_lab。已有投屏助手 2.0 的用户直接覆盖升级 kpad_dp_suite。
+3. 在 KernelSU 安装上方 ZIP，保持断线重启，解锁后接回 DP。GitHub 自动生成的 Source code 压缩包不能直接刷入。
+
+## 使用
+
+打开 **KernelSU → 模块 → KPad2 投屏助手 → WebUI**。
+
+| 功能 | 操作与效果 |
+| --- | --- |
+| 仅第二屏幕 | 取消全屏，解锁并横置平板，再开启开关。关闭内屏面板，保留 3008 × 1880 逻辑画面，2K 外屏左右各留 128 像素黑边。 |
+| 恢复双屏 | 连续按三次平板实体音量键、关闭开关或拔掉 DP 线。 |
+| 全屏适配 | 恢复双屏后可开启。拔线恢复原布局，重连沿用上次选择。 |
+| 目标刷新率 | 在双屏模式选择 60、120、165 Hz 或恢复默认。仅支持匹配的显示器配置，更换显示器前先恢复默认。 |
+| 外屏显示绘制窗口 | 开启后悬浮窗和隐私提示也可能出现在外屏。 |
+
+仅第二屏幕保留 Android 逻辑主屏与镜像合成，内屏停止扫描，系统仍有渲染开销。当前最高可选 165 Hz。
+
+## 首次安装配套文件
+
+沿用 v2.5.1 的分区镜像和驱动。
 
 | 文件 | 用途 |
 | --- | --- |
-| [KernelSU 安装包](https://github.com/jtlmlm5656/Redmi-KPad2-DP/releases/download/v2.5.1/Redmi-KPad2-DP-v2.5.1.zip) | 合并高刷补丁、全屏服务和 WebUI。已刷本项目 v2 分区镜像的用户只需更新此包 |
 | [vendor_boot 补丁镜像](https://github.com/jtlmlm5656/Redmi-KPad2-DP/releases/download/v2.5.1/vendor_boot_patched_yili_v2.img) | 首次配置高刷时使用，大小为 67,108,864 字节 |
 | [显示驱动二进制](https://github.com/jtlmlm5656/Redmi-KPad2-DP/releases/download/v2.5.1/mediatek-drm-patched.ko) | 镜像配套文件，供核对，无需另刷 |
-
-GitHub 自动生成的 Source code 压缩包不能直接装入 KernelSU。模块脚本和 WebUI 位于 module 目录，HWC、内核驱动和分区镜像以二进制提供。
 
 ## 安装与回退
 
@@ -52,25 +71,16 @@ fastboot flash vendor_boot_a vendor_boot_patched_yili_v2.img
 fastboot reboot
 ~~~
 
-5. 在 KernelSU 模块页安装上方 ZIP。旧版独立高刷模块和独立投屏模块请先卸载，避免重复加载。升级同名 kpad2_dp 模块可直接覆盖。保持 DP 断开并重启，解锁后接显示器，用显示器信息页确认输入信号。
+5. 安装本页顶部的合并版 ZIP，保持 DP 断开并重启。解锁后再接显示器。
 6. 回退时拔掉 DP，关闭自动全屏，卸载模块并重启。若需还原分区，在 bootloader 下确认槽位与备份对应，使用 fastboot flash vendor_boot_a vendor_boot_a_stock.img 写回自己的原厂备份，成功后再重启。无法启动时也请先拔线再进入 bootloader 恢复。
 
-## 使用
+## 构建与测试
 
-进入 **KernelSU → 模块 → Redmi KPad2 高刷全局投屏 → 打开**。
-
-| 开关 | 效果 |
-| --- | --- |
-| 自动全屏 | 开机自动启用，接入兼容的 2K 外屏后切换至 300 DPI。关闭或拔线恢复布局 |
-| 调暗平板屏幕 | 本次投屏期间降低内屏亮度，保留可见画面 |
-| 关闭内屏背光（实验） | 仅本次生效。按一下任意实体音量键即可点亮内屏。内屏仍在渲染 |
-
-2 秒内连按 3 次音量键可暂停全屏。若按键后仍黑屏，请拔掉 DP 线。完全关闭内屏供电的独立显示测试未纳入此版本。
-
-## 从模块目录打包
-
-在项目根目录用 PowerShell 执行以下命令，确保 module.prop 位于 ZIP 根目录。
+在仓库根目录运行以下命令，安装包生成在上一级目录。合并版使用 [suite](suite/) 和 [module/only](module/only/) 等共享文件。请勿单独压缩 module 目录。
 
 ~~~powershell
-Compress-Archive -Path module/* -DestinationPath Redmi-KPad2-DP-local.zip
+node test-suite.cjs
+py -3 build-suite.py
 ~~~
+
+仅第二屏幕使用 module/only 下的 panel 和 dpwatch。链接监测程序可用 zig cc -target aarch64-linux-musl -static -Os -s dpwatch.c -o module/only/dpwatch 构建。

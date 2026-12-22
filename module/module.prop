@@ -1,6 +1,6 @@
 id=kpad2_dp
 name=Redmi KPad2 高刷全局投屏
-version=2.5.1
-versionCode=26
-author=GPT-6.3 Astra
-description=DP 高刷全屏 · 300 DPI。「打开」可调暗或关闭内屏背光。按一下音量键即可点亮内屏。重启前拔线。
+version=2.6.0
+versionCode=29
+author=Redmi-KPad2-DP
+description=WebUI 显示 DP 实际输出刷新率，支持仅第二屏幕、自动全屏和背光控制。按实体音量键恢复内屏，重启前拔掉 DP。

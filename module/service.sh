@@ -4,6 +4,8 @@ umask 077
 [ "$(getprop ro.product.device)" = yili ] || exit 1
 dp=/sys/class/drm/card0-DP-1
 linked(){
+ [ ! -e only/black.request ] && [ ! -e only/powered ] && [ ! -e only/voted ] &&
+ [ ! -e /data/adb/modules/kpad_dp_suite/layout.on ] &&
  [ ! -e disable ] && [ ! -e remove ] && [ ! -e global.pause ] &&
  read -r v < "$dp/status" && [ "$v" = connected ] &&
  read -r v < "$dp/enabled" && [ "$v" = enabled ]
@@ -87,7 +89,8 @@ trap cleanup EXIT
 trap 'exit' HUP TERM INT
 rm -f keys.ready dim.request black.request
 restore || exit 1
-rm -f global.pause
+# Display power and clock votes reset on reboot. Never resume a panel-off session.
+rm -f only/black.request only/link.ready only/keys.ready only/powered only/voted
 [ "$(getprop ro.build.version.incremental)" = OS4.0.4.0.XAKCNXM ] || exit 0
 while [ ! -e disable ] && [ ! -e remove ]; do
  if linked; then
