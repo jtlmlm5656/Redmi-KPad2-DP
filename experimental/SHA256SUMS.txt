@@ -1,0 +1,2 @@
+ede60062bc3a61f5760f7ac43655dafc543d20be96ebcf2e21fbc95340a94c98  KPad-Framework-Recovery-0.2-lab.zip
+4a017082ea70ea54e19190c607ae4bef0a28aa24d71e28d850c9075b2c55976b  KPad-Primary-0.7-lab.zip

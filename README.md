@@ -1,5 +1,7 @@
 # Redmi KPad2 DP 投屏助手
 
+> 正在测试真正的 DP 主屏交换。[下载实验模块与回滚说明](experimental/README.md)。已通过三轮热拔与三轮屏幕休眠唤醒，状态栏偏移暂时保留。正式版下载仍见下方。
+
 **v2.6.0 · KernelSU 模块「KPad2 投屏助手 2.1」**
 
 [下载合并版 ZIP](https://github.com/jtlmlm5656/Redmi-KPad2-DP/releases/download/v2.6.0/KPad2-Suite-2.1.zip) · [更新日志](https://github.com/jtlmlm5656/Redmi-KPad2-DP/releases/tag/v2.6.0) · [SHA-256 校验](SHA256SUMS.txt) · [旧版 v2.5.1](https://github.com/jtlmlm5656/Redmi-KPad2-DP/releases/tag/v2.5.1)

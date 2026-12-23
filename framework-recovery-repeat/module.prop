@@ -1,0 +1,6 @@
+id=kpad_framework_recovery
+name=KPad DP framework recovery experimental
+version=0.2-lab
+versionCode=2
+author=Redmi-KPad2-DP
+description=One boot repeatable primary recovery trial.

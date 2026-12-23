@@ -1,0 +1,27 @@
+Patch SHA256 31d41ccfb00ad1441e524ff26ac2944a650765e73ba6601d08c8d4991088abd3
+ART verify exit 0
+Isolated recovery helper cycles 5/5 PASS
+Normal swap and restore 2/2 PASS
+Real DP-primary hot unplug and reconnect 3/3 PASS
+Round 1 19:53:46.230 primary retained; 19:53:46.597 trial layout restored
+Round 2 19:59:53.144 primary retained; 19:59:53.791 trial layout restored
+Round 3 20:00:47.371 primary retained; 20:00:47.706 trial layout restored
+system_server 2220 unchanged
+boot_id 7b38543d-dd0a-416c-82e0-f6773ffa2dd9 unchanged
+63 launcher coordinates unchanged after each counted unplug
+After reconnect: request dp_override wide route all absent
+No forced external dimensions or density in display_settings.xml
+Final dual display: 2560x1440 165 Hz
+Original framework double backup cmp PASS
+One boot armed consumed, next full reboot restores original framework
+Timeout without physical unplug was excluded from counts
+Screen sleep/wake cycles 3/3 PASS (3s,4s,15s)
+Sleep: PowerManager Asleep, both SurfaceFlinger powerMode Off
+Wake: PowerManager Awake, state 1, internal powerMode Off / DP On
+Wake: 2560x1440 165Hz, panel CRTC off, backlight 0
+system_server 2220 and boot_id unchanged
+Mapper PID 19771 survived all three cycles
+No system-process fatal exceptions found in crash buffer
+USB ADB remained connected, full SoC deep suspend not verified
+Post-unlock mouse interaction user confirmed PASS
+Statusbar shifted: reproduced despite correct 3008-wide window; targeted SystemUI rebuild corrected placement; user confirmed. This operation causes lockscreen and is a temporary remedy.

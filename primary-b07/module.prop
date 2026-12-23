@@ -1,0 +1,6 @@
+id=kpad_primary_lab
+name=KPad2 主屏交换 · 单次测试
+version=0.7-lab
+versionCode=7
+author=Redmi-KPad2-DP
+description=仅 yili OS4.0.4.0。拔 DP 后重启，首次启动提供测试布局，不自动交换。执行切换主屏，音量键恢复。再次重启恢复原配置。
