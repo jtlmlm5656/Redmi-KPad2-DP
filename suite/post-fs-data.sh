@@ -1,5 +1,6 @@
 #!/system/bin/sh
 cd "${0%/*}" || exit 1
+sh ./framework-boot.sh || exit 1
 exec >driver.log 2>&1
 [ "$(getprop ro.product.device)" = yili ] || exit 1
 [ "$(getprop ro.build.version.incremental)" = OS4.0.4.0.XAKCNXM ] || exit 1

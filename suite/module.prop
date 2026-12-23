@@ -1,6 +1,6 @@
 id=kpad_dp_suite
 name=KPad2 投屏助手
-version=2.1
-versionCode=23
+version=2.2.1
+versionCode=25
 author=GPT-6.3 Astra
-description=仅第二屏幕 · 实测 DP 刷新率 · 绘制同步开关 · 记忆全屏与刷新率 · 高刷驱动配套显示库 · 双屏同频 · 平板扬声器。打开 WebUI 选择 60、120、165Hz。
+description=DP 主屏交换 · 热拔恢复 · 实测刷新率 · 原比例黑边 · 高刷与声音 · 投屏助手 WebUI

@@ -1,10 +1,8 @@
 # Redmi KPad2 DP 投屏助手
 
-> 正在测试真正的 DP 主屏交换。[下载实验模块与回滚说明](experimental/README.md)。已通过三轮热拔与三轮屏幕休眠唤醒，状态栏偏移暂时保留。正式版下载仍见下方。
+**KernelSU 模块「KPad2 投屏助手 2.2.1」**
 
-**v2.6.0 · KernelSU 模块「KPad2 投屏助手 2.1」**
-
-[下载合并版 ZIP](https://github.com/jtlmlm5656/Redmi-KPad2-DP/releases/download/v2.6.0/KPad2-Suite-2.1.zip) · [更新日志](https://github.com/jtlmlm5656/Redmi-KPad2-DP/releases/tag/v2.6.0) · [SHA-256 校验](SHA256SUMS.txt) · [旧版 v2.5.1](https://github.com/jtlmlm5656/Redmi-KPad2-DP/releases/tag/v2.5.1)
+[下载投屏助手 2.2.1](downloads/KPad2-Suite-2.2.1.zip) · [SHA-256 校验](SHA256SUMS.txt) · [上一版 2.1](https://github.com/jtlmlm5656/Redmi-KPad2-DP/releases/tag/v2.6.0)
 
 一个模块管理仅第二屏幕、全屏适配、刷新率和绘制同步，保留平板扬声器输出。实测外屏 **2560 × 1440 @ 165 Hz**。WebUI 读取驱动报告的输出刷新率，游戏帧率仍受应用和设备性能限制。
 
@@ -23,7 +21,7 @@
 ## 已安装用户升级
 
 1. 恢复双屏，取消全屏，拔掉 DP。已刷本项目 v2 补丁镜像的设备无需重复刷分区。
-2. 停用或移除独立版 kpad2_dp 和测试模块 kpad_only、kpad_primary_lab。已有投屏助手 2.0 的用户直接覆盖升级 kpad_dp_suite。
+2. 停用或移除独立版 kpad2_dp 和测试模块 kpad_only、kpad_primary_lab。已有投屏助手的用户覆盖升级 kpad_dp_suite。移除独立的 kpad_primary_lab 和 kpad_framework_recovery，全部功能已合入同一个助手。
 3. 在 KernelSU 安装上方 ZIP，保持断线重启，解锁后接回 DP。GitHub 自动生成的 Source code 压缩包不能直接刷入。
 
 ## 使用
@@ -32,13 +30,17 @@
 
 | 功能 | 操作与效果 |
 | --- | --- |
-| 仅第二屏幕 | 取消全屏，解锁并横置平板，再开启开关。关闭内屏面板，保留 3008 × 1880 逻辑画面，2K 外屏左右各留 128 像素黑边。 |
+| 仅第二屏幕 | 取消全屏，解锁并横置平板，再开启开关。DP 接管逻辑主屏 0，关闭内屏面板，保留 3008 × 1880 逻辑画面，2K 外屏左右各留 128 像素黑边。 |
 | 恢复双屏 | 连续按三次平板实体音量键、关闭开关或拔掉 DP 线。 |
 | 全屏适配 | 恢复双屏后可开启。拔线恢复原布局，重连沿用上次选择。 |
 | 目标刷新率 | 在双屏模式选择 60、120、165 Hz 或恢复默认。仅支持匹配的显示器配置，更换显示器前先恢复默认。 |
 | 外屏显示绘制窗口 | 开启后悬浮窗和隐私提示也可能出现在外屏。 |
 
-仅第二屏幕保留 Android 逻辑主屏与镜像合成，内屏停止扫描，系统仍有渲染开销。当前最高可选 165 Hz。
+仅第二屏幕使用已验证的 165 Hz 档位。开启时自动重载本机已安装的兼容键鼠映射，关闭或拔线后重新按内屏初始化。没有兼容映射时可自行启动。
+
+无需安装额外框架模块。框架和布局由投屏助手在启动时加载，开关默认关闭，可在同次开机反复切换，不再有 150 秒限制。系统启动未完成时会留下保护标记，下次完整重启跳过补丁并停用模块。
+
+已通过三轮真实热拔重连和三轮屏幕休眠唤醒，已修复状态栏图标偏左，通过短暂刷新字体缩放配置触发布局重算，随后立即还原原值，无需重启 SystemUI。休眠测试保持 USB 调试连接，未验证整机深度休眠。
 
 ## 首次安装配套文件
 
@@ -78,11 +80,16 @@ fastboot reboot
 
 ## 构建与测试
 
-在仓库根目录运行以下命令，安装包生成在上一级目录。合并版使用 [suite](suite/) 和 [module/only](module/only/) 等共享文件。请勿单独压缩 module 目录。
+在仓库根目录运行以下命令，安装包生成在上一级目录。合并版使用 [suite](suite/)，主屏交换脚本位于 [suite/primary](suite/primary/)。框架二进制从仓库内已验证的补丁包提取。请勿单独压缩 module 目录。
 
 ~~~powershell
 node test-suite.cjs
 py -3 build-suite.py
 ~~~
 
-仅第二屏幕使用 module/only 下的 panel 和 dpwatch。链接监测程序可用 zig cc -target aarch64-linux-musl -static -Os -s dpwatch.c -o module/only/dpwatch 构建。
+主屏交换使用 suite/primary 下的 axis 和 dpwatch。链接监测程序可用 zig cc -target aarch64-linux-musl -static -Os -s dpwatch.c -o suite/primary/dpwatch 构建，触控轴工具对应 axis.c。
+
+
+## 框架回滚
+
+先关闭仅第二屏幕，停用投屏助手，拔掉 DP 后完整重启。系统分区未被覆盖，重启后回到原框架。原框架备份位于模块的 framework/original-services.jar，本机另有 /data/adb/kpad-framework-backup/services-original.jar。不要在主屏交换会话内直接卸载或重启。

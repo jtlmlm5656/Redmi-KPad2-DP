@@ -98,7 +98,7 @@ for(const group of ['layout','sync']){
  const sw=$('soloSwitch'),solo=mode!=='0';
  sw.setAttribute('aria-checked',String(mode==='1'||mode==='2'));
  sw.disabled=busy||mode==='3'||(!solo&&(plug==='0'||blocked==='1'));
- text('soloState',mode==='0'?(plug==='0'?'请连接 DP':blocked==='1'?'请先取消全屏，等待布局恢复':'请解锁并保持平板横屏'):['','正在关闭内屏…','内屏已关闭','正在恢复内屏…'][mode]);
+ text('soloState',mode==='0'?(plug==='0'?'请连接 DP':blocked==='1'?(t!=='165'?'请先选择 165 Hz':'请取消全屏，等待恢复或重启加载'):'请解锁并保持平板横屏'):['','正在关闭内屏…','DP 已接管主屏','正在恢复内屏…'][mode]);
  for(const btn of document.querySelectorAll('#layout button[value=on],#sync button'))btn.disabled=solo;
  $('inside').nextElementSibling.hidden=mode==='2';
  if(!a||!b)throw Error();

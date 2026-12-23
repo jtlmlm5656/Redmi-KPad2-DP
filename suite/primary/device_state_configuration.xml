@@ -1,0 +1,13 @@
+<device-state-config>
+  <device-state>
+    <identifier>0</identifier>
+    <name>DEFAULT</name>
+  </device-state>
+  <device-state>
+    <identifier>1</identifier>
+    <name>KPAD_DP_TRIAL</name>
+    <properties>
+      <property>com.android.server.policy.PROPERTY_EMULATED_ONLY</property>
+    </properties>
+  </device-state>
+</device-state-config>
