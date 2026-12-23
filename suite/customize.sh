@@ -10,7 +10,7 @@ fi
 mkdir -p "$MODPATH/only"
 #!/system/bin/sh
 old=/data/adb/modules/kpad_dp_suite
-for f in sync/target draw.off layout.on layout.saved; do
+for f in sync/target draw.off layout.on layout.saved shushuys.path; do
  [ ! -f "$old/$f" ] || cp "$old/$f" "$MODPATH/$f" || abort "Cannot migrate $f"
 done
 set_perm_recursive "$MODPATH" 0 0 0755 0644
@@ -19,3 +19,6 @@ for f in service.sh post-fs-data.sh uninstall.sh kpad_draw primary/axis primary/
 done
 
 set_perm "$MODPATH/framework-boot.sh" 0 0 0755
+
+[ ! -f "$MODPATH/shushuys.path" ] || set_perm "$MODPATH/shushuys.path" 0 0 0600
+set_perm "$MODPATH/mapper.mode" 0 0 0600

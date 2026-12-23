@@ -1,8 +1,16 @@
 # Redmi KPad2 DP 投屏助手
 
-**KernelSU 模块「KPad2 投屏助手 2.2.1」**
+**KernelSU 模块「KPad2 投屏助手 2.3.0」**
 
-[下载投屏助手 2.2.1](downloads/KPad2-Suite-2.2.1.zip) · [SHA-256 校验](SHA256SUMS.txt) · [上一版 2.1](https://github.com/jtlmlm5656/Redmi-KPad2-DP/releases/tag/v2.6.0)
+[发布说明与下载](https://github.com/jtlmlm5656/Redmi-KPad2-DP/releases/tag/v2.7.0) · [SHA-256 校验](SHA256SUMS.txt)
+
+| 版本 | 下载 | 切换主屏时的行为 |
+| --- | --- | --- |
+| 自动重载版 | [KPad2-Suite-2.3.0-reload.zip](downloads/KPad2-Suite-2.3.0-reload.zip) | 自动退出并重新启动配置地址中的 shushuys |
+| 不重载版 | [KPad2-Suite-2.3.0-no-reload.zip](downloads/KPad2-Suite-2.3.0-no-reload.zip) | 不停止、不启动 shushuys，映射由用户自行处理 |
+
+两版共用投屏助手 UI、主屏交换、165 Hz 输出和回滚功能，模块 ID 均为 kpad_dp_suite，选择一个安装。可以覆盖切换版本，不能同时安装。
+
 
 一个模块管理仅第二屏幕、全屏适配、刷新率和绘制同步，保留平板扬声器输出。实测外屏 **2560 × 1440 @ 165 Hz**。WebUI 读取驱动报告的输出刷新率，游戏帧率仍受应用和设备性能限制。
 
@@ -36,7 +44,7 @@
 | 目标刷新率 | 在双屏模式选择 60、120、165 Hz 或恢复默认。仅支持匹配的显示器配置，更换显示器前先恢复默认。 |
 | 外屏显示绘制窗口 | 开启后悬浮窗和隐私提示也可能出现在外屏。 |
 
-仅第二屏幕使用已验证的 165 Hz 档位。开启时自动重载本机已安装的兼容键鼠映射，关闭或拔线后重新按内屏初始化。没有兼容映射时可自行启动。
+仅第二屏幕使用已验证的 165 Hz 档位。自动重载版在开启时按新坐标重新启动配置的映射，关闭或拔线后按内屏参数重载。不重载版全程保持映射进程不受模块操作，坐标不准确时请自行重启映射。
 
 无需安装额外框架模块。框架和布局由投屏助手在启动时加载，开关默认关闭，可在同次开机反复切换，不再有 150 秒限制。系统启动未完成时会留下保护标记，下次完整重启跳过补丁并停用模块。
 
@@ -78,9 +86,29 @@ fastboot reboot
 5. 安装本页顶部的合并版 ZIP，保持 DP 断开并重启。解锁后再接显示器。
 6. 回退时拔掉 DP，关闭自动全屏，卸载模块并重启。若需还原分区，在 bootloader 下确认槽位与备份对应，使用 fastboot flash vendor_boot_a vendor_boot_a_stock.img 写回自己的原厂备份，成功后再重启。无法启动时也请先拔线再进入 bootloader 恢复。
 
+## 自动重载版路径配置
+
+安装后编辑模块目录下的文件：
+
+~~~text
+/data/adb/modules/kpad_dp_suite/shushuys.path
+~~~
+
+第一行填写 shushuys 实际可执行文件的绝对路径，默认内容为：
+
+~~~text
+/data/adb/leimu/root-shushuys-2.3.6.sh
+~~~
+
+改名或移动程序后，先关闭仅第二屏幕、退出映射，再修改这个文件。路径允许包含空格，无需添加引号。模块按此路径启动程序，并以同一个程序文件核对要退出的进程，不再绑定固定文件名，仍校验已验证版本的程序内容，改名或移动不影响校验。更换程序版本需要重新适配。路径无效时拒绝执行重载，不会转而结束其他进程。
+
+覆盖升级会保留已有 shushuys.path。不重载版不会读取路径配置、不会读取映射 PID，也不会执行自动重载。从重载版切换时仍保留配置文件，便于以后切回。
+
+当前仍使用 shushuys 自身的 PID 文件 /data/adb/shushuys/shushuys.pid。配置地址应指向实际的原生可执行程序，任意包装脚本或更改 PID 保存位置的版本未验收。
+
 ## 构建与测试
 
-在仓库根目录运行以下命令，安装包生成在上一级目录。合并版使用 [suite](suite/)，主屏交换脚本位于 [suite/primary](suite/primary/)。框架二进制从仓库内已验证的补丁包提取。请勿单独压缩 module 目录。
+在仓库根目录运行以下命令，两个安装包生成在上一级目录。合并版使用 [suite](suite/)，主屏交换脚本位于 [suite/primary](suite/primary/)。框架二进制从仓库内已验证的补丁包提取。请勿单独压缩 module 目录。
 
 ~~~powershell
 node test-suite.cjs
